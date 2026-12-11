@@ -4,17 +4,37 @@ A small, offline readiness checklist for migrating **your own** Docker Compose p
 
 Try the browser version without installing Node.js: [English](https://motsell.com/tools/motsell-compose-check-en.html?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=browser_tool) · [Русский](https://motsell.com/tools/motsell-compose-check.html?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=browser_tool). The browser checker keeps the supplied JSON on your device. Do not share normalized JSON that contains secrets.
 
+Working in VS Code? The [manual editor preview](https://github.com/motsell/compose-check/releases/tag/editor-v0.1.0) compares two local JSON exports and shows the findings in Output. Install the VSIX from GitHub Releases after checking its SHA-256; it is not a registry listing. Tested on VS Code 1.148.0, macOS ARM64, with remote/web windows unsupported.
+
+Using Dev Containers with Node.js 22 or newer on Linux? Add `"ghcr.io/motsell/compose-check/compose-check:0.2.1": {}` to `features` in `devcontainer.json`. The Feature installs the CLI without npm. The [release archive and checksum](https://github.com/motsell/compose-check/releases/tag/devcontainer-v0.2.1) are also available.
+
+The [Buildkite plugin (v0.1.0)](https://github.com/motsell/compose-check-buildkite-plugin/tree/08fc1f857acee2c977f5e20c746e3589414367f1) compares two prepared JSON files in the checkout before the command step runs. Use it in trusted jobs and pin the reviewed commit.
+
+## Optional Agent Skill / Скилл для агентов
+
+[Compose migration preflight](skills/compose-migration-preflight/SKILL.md) is a provider-neutral, read-only checklist for an agent reviewing a move or project split. It works without installing the checker; it does not authorize deployment, access to a host, or automatic installation of tools.
+
+Review the skill before installing it. If you choose the official [Skills CLI](https://vercel.com/kb/guide/agent-skills-creating-installing-and-sharing-reusable-agent-context), select only this skill:
+
+```sh
+npx skills add motsell/compose-check --skill compose-migration-preflight
+```
+
+The skill ships no executable scripts. In sensitive environments, use a reviewed revision and inspect changes before updating. It helps plan verification; it never certifies a migration or requires a purchase.
+
+Скилл сравнивает конфигурации до переноса и отделяет проверку настроек от фактического восстановления данных. Команды на сервере и изменение инфраструктуры требуют отдельного разрешения.
+
 ## English
 
 Requires a supported Node.js LTS release (22 or newer). No runtime dependencies. No daemons or credentials.
 
-For comparison mode, download the [0.2.0 release package](https://github.com/motsell/compose-check/releases/tag/v0.2.0) or install it directly:
+Install comparison mode from [npm, version 0.2.1](https://www.npmjs.com/package/@motsell/compose-check/v/0.2.1):
 
 ```sh
-npm install -g https://github.com/motsell/compose-check/releases/download/v0.2.0/motsell-compose-check-0.2.0.tgz
+npm install -g @motsell/compose-check@0.2.1
 ```
 
-The npm registry still serves `0.1.0` (single-snapshot mode).
+The earlier [0.2.0 GitHub release package](https://github.com/motsell/compose-check/releases/tag/v0.2.0) remains available unchanged.
 
 Run from a source checkout without installing the package:
 
@@ -55,6 +75,12 @@ The comparison JSON has `schemaVersion: 1`, `mode: "compare"`, `status: "manual_
 
 In a [real Compose normalization test with the synthetic PostgreSQL/Caddy starter](https://github.com/motsell/motsell/blob/775d47cc600090454fe851023a94c78f0ace8026/notes/compose-project-name.md), 0.2.0 found three changed physical volume names and two changed network names when the same project moved to a differently named directory. Using the same explicit project name eliminated those name changes, while bind-mount and build-context differences remained. No containers were started or volumes created; this was a configuration comparison, not data recovery.
 
+The separate [PostgreSQL restore drill](https://github.com/motsell/compose-migration-lab) runs that empty-volume scenario in a disposable Linux VM, restores three synthetic rows, and verifies the target after a restart while leaving the source intact. It tests recovery, not just configuration. No hosting purchase is required.
+
+Before choosing a destination disk, [estimate space for the restored database, retained dumps and temporary files](https://motsell.com/en/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=disk_fit_en#migration-disk-fit). The worksheet uses the sizes you enter; it does not measure your database.
+
+Moving one Linux Compose project with a single PostgreSQL database? [Ask MOTSELL to assess the move](mailto:support@motsell.com?subject=%5BMOTSELL%20Docker%20Assessment%5D%20%D0%9F%D1%80%D0%B5%D0%B4%D0%B2%D0%B0%D1%80%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F%20%D0%BE%D1%86%D0%B5%D0%BD%D0%BA%D0%B0%20%D0%BF%D0%B5%D1%80%D0%B5%D0%BD%D0%BE%D1%81%D0%B0%20Docker%2FPostgreSQL&body=I%27d%20like%20a%20preliminary%20assessment%20for%20moving%20one%20Linux%20Docker%20Compose%20project%20with%20one%20PostgreSQL%20database%20to%20a%20MOTSELL%20VPS.%0D%0ACurrent%20setup%3A%0D%0APermission%20to%20move%20the%20project%20and%20its%20data%3A%0D%0AApproximate%20database%20size%20and%20any%20other%20persistent%20data%3A%0D%0ALogical%20backup%20available%2C%20and%20restore%20tested%3A%0D%0AWrite%20pause%20and%20rollback%20plan%3A%0D%0ASource%3A%20Compose%20Check%20GitHub%20repository%0D%0AThis%20request%20is%20not%20an%20order%20or%20permission%20to%20access%20the%20project.%20I%20will%20not%20attach%20passwords%2C%20keys%2C%20database%20dumps%20or%20other%20files.) before ordering a VPS. We'll review whether the project fits, including your backup and rollback plan. Any access, migration work and its terms are agreed separately. Don't send credentials or database dumps.
+
 The existing GitHub Action still analyzes one snapshot; comparison is available through the CLI.
 
 ### What it does not do
@@ -86,7 +112,15 @@ Use a non-secret fixture or prepare the file in a separate trusted step. Do not 
 
 Нужна поддерживаемая LTS-версия Node.js (22 или новее). Установки дополнительных зависимостей не требуется.
 
-Версия со сравнением конфигураций — [0.2.0 на GitHub](https://github.com/motsell/compose-check/releases/tag/v0.2.0). В реестре npm пока доступна версия 0.1.0, которая проверяет один файл.
+Для Linux-контейнера с Node.js 22 или новее добавьте `"ghcr.io/motsell/compose-check/compose-check:0.2.1": {}` в раздел `features` файла `devcontainer.json`. CLI установится без npm. [Архив релиза и контрольная сумма](https://github.com/motsell/compose-check/releases/tag/devcontainer-v0.2.1) тоже доступны.
+
+[Плагин для Buildkite (v0.1.0)](https://github.com/motsell/compose-check-buildkite-plugin/tree/08fc1f857acee2c977f5e20c746e3589414367f1) сравнивает два подготовленных JSON-файла в рабочей копии репозитория до запуска команды. Закрепите версию по SHA проверенного коммита и используйте плагин только в доверенных заданиях.
+
+Сравнение конфигураций доступно в [npm 0.2.1](https://www.npmjs.com/package/@motsell/compose-check/v/0.2.1) и в предыдущем [релизе 0.2.0 на GitHub](https://github.com/motsell/compose-check/releases/tag/v0.2.0):
+
+```sh
+npm install -g @motsell/compose-check@0.2.1
+```
 
 Из каталога локального релиза:
 
@@ -115,9 +149,13 @@ motsell-compose-check --file ./source.json --compare ./destination.json --lang r
 
 В [эксперименте с нормализацией тестового проекта PostgreSQL/Caddy](https://github.com/motsell/motsell/blob/775d47cc600090454fe851023a94c78f0ace8026/notes/compose-project-name.md) версия 0.2.0 обнаружила три изменившихся имени томов и два имени сетей после смены каталога. Явное одинаковое имя проекта устранило эти различия; изменения путей bind mount и build context остались. Контейнеры не запускались, данные не восстанавливали.
 
+Отдельный [практикум по восстановлению PostgreSQL](https://github.com/motsell/compose-migration-lab/blob/main/README.ru.md) воспроизводит смену тома уже на запущенных контейнерах. В одноразовой Linux-VM восстанавливаем три тестовые записи и проверяем их после перезапуска; исходный том остаётся нетронутым.
+
+Перед выбором диска [посчитайте, сколько места займут восстановленная база, сохранённые дампы и временные файлы](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=disk_fit_ru#migration-disk-fit). Калькулятор использует ваши оценки объёмов, а не измеряет базу сам.
+
 GitHub Action — необязательная обёртка CLI для ручного запуска (`workflow_dispatch`) в доверенной рабочей среде. Она, как и прежде, анализирует один JSON. Передаётся только путь к уже подготовленному нормализованному JSON внутри workspace, не содержимое файла. Не публикуйте секреты в репозитории, логах или артефактах. По умолчанию важные подсказки не останавливают job; ошибка ввода или проверки всегда останавливает. Пример и настройки приведены в английском разделе выше.
 
-[Быстрый старт Docker Compose на VPS и проверенный комплект](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_quick_start_ru#docker-quick-start). [Посмотреть цены на VPS в Германии и Финляндии](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_order_ru#order).
+[Быстрый старт Docker Compose на VPS и проверенный комплект](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_quick_start_ru#docker-quick-start). Уже есть работающий Compose-проект с PostgreSQL? На этой же странице можно оставить заявку на оценку переноса одного проекта. Пароли для оценки не нужны. [Посмотреть цены на VPS в Германии и Финляндии](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_order_ru#order).
 
 Переезжаете с Vercel? [Гайд по переносу Next.js на VPS](https://motsell.com/ru/guides/vps-dlya-saita?utm_source=github&utm_medium=repository&utm_campaign=vercel_migration_20261120&utm_content=compose_readme_ru) дополнительно разбирает управляемые сервисы, которые Compose не переносит автоматически.
 
