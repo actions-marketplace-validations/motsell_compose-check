@@ -106,6 +106,8 @@ In a manually started (`workflow_dispatch`) job on a standard Linux runner, afte
 
 Use a non-secret fixture or prepare the file in a separate trusted step. Do not check resolved secrets into the repository, print normalized JSON, upload it as an artifact, or pass it through workflow inputs. Avoid running this job on untrusted PRs or concurrently modifying the workspace. Use read-only repository permissions and avoid persisting checkout credentials. The Action itself does not execute Docker, request a token, send files, install packages, or call remote services; it wraps the existing CLI and prints only its fixed checklist messages and counters. Important cues are advisory by default. Set `fail_on_important: 'true'` to opt into a nonzero result for important cues; invalid input and checker failures always fail. This is not a deploy gate or security certification.
 
+For GitLab CI, Forgejo Actions, Woodpecker CI, and ephemeral Docker container examples, see [docs/ci-recipes.md](docs/ci-recipes.md).
+
 ## Русский
 
 Локальная предварительная проверка готовности **вашего** Docker Compose-проекта к переносу. Подсказки охватывают тома и резервные копии, публикацию портов, зависимости от файлов хоста, порядок запуска, архитектуру и внешние ресурсы. Это не валидатор спецификации Compose, не аудит безопасности и не средство миграции.
@@ -154,6 +156,8 @@ motsell-compose-check --file ./source.json --compare ./destination.json --lang r
 Перед выбором диска [посчитайте, сколько места займут восстановленная база, сохранённые дампы и временные файлы](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=disk_fit_ru#migration-disk-fit). Калькулятор использует ваши оценки объёмов, а не измеряет базу сам.
 
 GitHub Action — необязательная обёртка CLI для ручного запуска (`workflow_dispatch`) в доверенной рабочей среде. Она, как и прежде, анализирует один JSON. Передаётся только путь к уже подготовленному нормализованному JSON внутри workspace, не содержимое файла. Не публикуйте секреты в репозитории, логах или артефактах. По умолчанию важные подсказки не останавливают job; ошибка ввода или проверки всегда останавливает. Пример и настройки приведены в английском разделе выше.
+
+Примеры для GitLab CI, Forgejo Actions, Woodpecker CI и одноразовых Docker-контейнеров собраны в [docs/ci-recipes.md](docs/ci-recipes.md).
 
 [Быстрый старт Docker Compose на VPS и проверенный комплект](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_quick_start_ru#docker-quick-start). Уже есть работающий Compose-проект с PostgreSQL? На этой же странице можно оставить заявку на оценку переноса одного проекта. Пароли для оценки не нужны. [Посмотреть цены на VPS в Германии и Финляндии](https://motsell.com/ru/vps-docker?utm_source=github&utm_medium=repository&utm_campaign=compose_check_20261119&utm_content=readme_main_order_ru#order).
 
