@@ -24,6 +24,8 @@ The skill ships no executable scripts. In sensitive environments, use a reviewed
 
 Скилл сравнивает конфигурации до переноса и отделяет проверку настроек от фактического восстановления данных. Команды на сервере и изменение инфраструктуры требуют отдельного разрешения.
 
+A standalone MIT-0 copy of this skill is available at [motsell/compose-migration-preflight](https://github.com/motsell/compose-migration-preflight). For programmatic catalog and VPS API usage, see [motsell/partner-go-sdk](https://github.com/motsell/partner-go-sdk) and [motsell/vps-catalog-mcp](https://github.com/motsell/vps-catalog-mcp).
+
 ## English
 
 Requires a supported Node.js LTS release (22 or newer). No runtime dependencies. No daemons or credentials.
