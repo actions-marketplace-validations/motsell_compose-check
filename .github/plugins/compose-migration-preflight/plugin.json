@@ -1,0 +1,13 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "compose-migration-preflight",
+  "version": "0.1.0",
+  "description": "Review Docker Compose migration readiness using two sanitized normalized configurations.",
+  "author": {
+    "name": "MOTSELL Engineering",
+    "url": "https://github.com/motsell"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/motsell/compose-check",
+  "keywords": ["docker", "docker-compose", "migration", "postgresql"]
+}
